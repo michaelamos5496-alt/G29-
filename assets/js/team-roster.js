@@ -1,28 +1,29 @@
 /*
-  Team — minimalist roster. Every person is one line of large type with a
-  small round portrait, grouped Leadership / Administration / Facilities
-  (the Facility team is shown under their Supervisor).
+  Team — soft card grid with team filters.
 
-  Faces are always visible (small round portraits). Mouse devices: hovering
-  (or keyboard-focusing) a person floats their full portrait beside their name
-  — never on top of it — while the other names fade back.
-  Touch / narrow screens: each name is an accordion — tap to open the portrait.
-
-  Members without a `photo` show a monogram (their initials) — add `photo`
-  (4:5 portrait) and a small copy in assets/images/team/thumbs/ when provided.
+  Groups: Leadership / Administration / Facilities. A row of pill tabs filters
+  the grid (All shows every group under its own label). Each person is a
+  rounded card: 4:5 portrait on a soft grey plate, name, role and team tag.
+  Members without a `photo` get a gradient monogram card (their initials) —
+  add `photo` (4:5 portrait, 720x900) and a small copy in
+  assets/images/team/thumbs/ when provided.
 */
 (function () {
   const IMG = 'assets/images/team/';
   const groups = [
     {
+      id: 'leadership',
       label: 'Leadership',
+      blurb: 'Setting the standard for every property in our care.',
       members: [
         { name: 'Gynette Koranteng', role: 'Chief Executive Officer', photo: IMG + 'gynette-koranteng-headshot.jpg' },
         { name: 'Samuel Koranteng', role: 'Director', photo: null }
       ]
     },
     {
+      id: 'administration',
       label: 'Administration',
+      blurb: 'Accounts, bookings and the paperwork behind every tenancy.',
       members: [
         { name: 'Michael Ofori', role: 'Accounts and Administration Officer', photo: IMG + 'michael-ofori-headshot.jpg' },
         { name: 'Estherphine Arthur', role: 'Administrative Assistant', photo: IMG + 'estherphine-arthur-headshot.jpg' },
@@ -31,168 +32,141 @@
       ]
     },
     {
+      id: 'facilities',
       label: 'Facilities',
+      blurb: 'On site every day, keeping homes and buildings in top shape.',
       members: [
-        { name: 'John Emmanuel Forde', role: 'Facilities Supervisor', photo: IMG + 'john-emmanuel-forde-headshot.jpg' },
-        // the rest of the facility team reports to the Supervisor — shown indented beneath
-        { name: 'Richmond Odoom', role: 'Facilities Coordinator', photo: IMG + 'richmond-odoom-headshot.jpg', sub: true },
-        { name: 'Belinda Konadu Yiadom', role: 'Facility Officer', photo: IMG + 'belinda-yiadom-headshot.jpg', sub: true },
-        { name: 'Emmanuel Idi Dowuona', role: 'Facility Officer', photo: IMG + 'emmanuel-idi-dowuona-headshot.jpg', sub: true },
-        { name: 'Isaac Lamptey', role: 'Facility Officer', photo: IMG + 'isaac-lamptey-headshot.jpg', sub: true },
-        { name: 'Patrick Sampson', role: 'General Services and Facility Officer', photo: IMG + 'patrick-sampson-headshot.jpg', sub: true },
-        { name: 'Kobena Essandoh Coleman', role: 'Facility Assistant', photo: IMG + 'kobena-coleman-headshot.jpg', sub: true }
+        { name: 'John Emmanuel Forde', role: 'Facilities Supervisor', photo: IMG + 'john-emmanuel-forde-headshot.jpg', lead: true },
+        { name: 'Richmond Odoom', role: 'Facilities Coordinator', photo: IMG + 'richmond-odoom-headshot.jpg' },
+        { name: 'Belinda Konadu Yiadom', role: 'Facility Officer', photo: IMG + 'belinda-yiadom-headshot.jpg' },
+        { name: 'Emmanuel Idi Dowuona', role: 'Facility Officer', photo: IMG + 'emmanuel-idi-dowuona-headshot.jpg' },
+        { name: 'Isaac Lamptey', role: 'Facility Officer', photo: IMG + 'isaac-lamptey-headshot.jpg' },
+        { name: 'Patrick Sampson', role: 'General Services and Facility Officer', photo: IMG + 'patrick-sampson-headshot.jpg' },
+        { name: 'Kobena Essandoh Coleman', role: 'Facility Assistant', photo: IMG + 'kobena-coleman-headshot.jpg' }
       ]
     }
   ];
 
   const root = document.getElementById('roster');
-  if (!root) return;
+  const tabsEl = document.getElementById('teamTabs');
+  if (!root || !tabsEl) return;
 
   const pad = (n) => String(n).padStart(2, '0');
   const initials = (m) => { const p = m.name.split(' '); return (p[0][0] + p[p.length - 1][0]).toUpperCase(); };
-  const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
-  const thumb = (p) => p.replace('/team/', '/team/thumbs/');
+  const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
+  const total = groups.reduce((t, g) => t + g.members.length, 0);
 
-  const people = [];
+  /* ---------- Tabs ---------- */
+  const tabs = [{ id: 'all', label: 'All', count: total }].concat(groups.map((g) => ({ id: g.id, label: g.label, count: g.members.length })));
+  tabsEl.innerHTML = tabs.map((t, i) => `
+    <button type="button" role="tab" class="team3__tab" id="tab-${t.id}" data-filter="${t.id}"
+      aria-selected="${i === 0}" tabindex="${i === 0 ? 0 : -1}" aria-controls="roster">
+      ${t.label}<span class="team3__tab-n">${t.count}</span>
+    </button>`).join('') + '<span class="team3__tab-ink" aria-hidden="true"></span>';
+
+  /* ---------- Cards ---------- */
   let n = 0;
   root.innerHTML = groups.map((g, gi) => `
-    <section class="roster__group" aria-label="${g.label}">
-      <header class="roster__label" data-reveal="fade-up">
-        <span><b>${pad(gi + 1)}</b>${g.label}</span>
-        <span>${pad(g.members.length)} ${g.members.length === 1 ? 'person' : 'people'}</span>
+    <section class="team3__group team3__group--${g.id}" data-group="${g.id}" aria-labelledby="grp-${g.id}">
+      <header class="team3__group-head">
+        <span class="team3__group-no">${pad(gi + 1)}</span>
+        <h2 class="team3__group-title" id="grp-${g.id}">${g.label}</h2>
+        <p class="team3__group-blurb">${g.blurb}</p>
       </header>
-      <ul class="roster__list">
+      <ul class="team3__grid">
         ${g.members.map((m) => {
           const i = n++;
-          people.push(m);
-          const avatar = m.photo
-            ? `<span class="roster__avatar"><img src="${thumb(m.photo)}" alt="" width="220" height="275" decoding="async"></span>`
-            : `<span class="roster__avatar roster__avatar--mono" aria-hidden="true">${initials(m)}</span>`;
-          const fig = m.photo
-            ? `<img src="${m.photo}" alt="${esc(m.name)}" width="720" height="900" loading="lazy" decoding="async">`
-            : `<span class="roster__mono" aria-hidden="true">${initials(m)}</span>`;
-          const cls = 'roster__item' + (gi === 0 ? ' roster__item--lead' : '') + (m.sub ? ' roster__item--sub' : '') + (m.name.length > 24 ? ' roster__item--long' : '');
+          const media = m.photo
+            ? `<img src="${m.photo}" alt="Portrait of ${esc(m.name)}" width="720" height="900" loading="${i < 4 ? 'eager' : 'lazy'}" decoding="async">`
+            : `<span class="team3__mono" aria-hidden="true">${initials(m)}</span>`;
+          const tag = m.lead ? 'Team lead' : g.label;
           return `
-        <li class="${cls}" data-i="${i}" data-reveal="fade-up" data-reveal-group="roster">
-          <button type="button" class="roster__row" aria-expanded="false" aria-controls="roster-panel-${i}">
-            <span class="roster__no">${pad(i + 1)}</span>
-            ${m.sub ? '<span class="roster__tree" aria-hidden="true"></span>' : ''}
-            ${avatar}
-            <span class="roster__name"><span class="roster__name-t">${esc(m.name)}</span></span>
-            <span class="roster__role">${esc(m.role)}</span>
-            <span class="roster__icon" aria-hidden="true"></span>
-          </button>
-          <div class="roster__panel" id="roster-panel-${i}">
-            <div class="roster__panel-inner"><figure class="roster__fig">${fig}</figure></div>
+        <li class="team3__card${m.photo ? '' : ' team3__card--mono'}${m.lead ? ' team3__card--lead' : ''}" style="--d:${i % 4}">
+          <figure class="team3__media">${media}<span class="team3__tag">${tag}</span></figure>
+          <div class="team3__info">
+            <h3 class="team3__name">${esc(m.name)}</h3>
+            <p class="team3__role">${esc(m.role)}</p>
           </div>
         </li>`;
         }).join('')}
       </ul>
     </section>`).join('');
 
-  // The floating portrait lives on <body>, outside the smooth-scroll layer: `position: fixed` inside a
-  // transformed ancestor would be measured from that ancestor instead of the screen.
-  document.body.insertAdjacentHTML('beforeend', `
-    <div class="roster__float" id="rosterFloat" aria-hidden="true">
-      <div class="roster__float-card">
-        <img alt="" width="720" height="900">
-        <span class="roster__mono"></span>
-        <div class="roster__float-cap"><b></b><i></i></div>
-      </div>
-    </div>`);
-
   const countEl = document.getElementById('teamCount');
-  if (countEl) countEl.textContent = String(people.length);
+  if (countEl) countEl.textContent = String(total);
+  const groupsEl = document.getElementById('teamGroups');
+  if (groupsEl) groupsEl.textContent = String(groups.length);
 
-  const items = Array.from(root.querySelectorAll('.roster__item'));
-  const floatEl = document.getElementById('rosterFloat');
-  const card = floatEl.querySelector('.roster__float-card');
-  const fImg = floatEl.querySelector('img');
-  const fMono = floatEl.querySelector('.roster__mono');
-  const fName = floatEl.querySelector('.roster__float-cap b');
-  const fRole = floatEl.querySelector('.roster__float-cap i');
-
-  const touchMode = () => window.matchMedia('(hover: none), (max-width: 820px)').matches;
+  /* ---------- Entrance: cards rise in as they reach the viewport ---------- */
+  const cards = Array.from(root.querySelectorAll('.team3__card'));
   const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let io = null;
+  if (!reduce && 'IntersectionObserver' in window) {
+    root.classList.add('is-animated');
+    io = new IntersectionObserver((entries) => {
+      entries.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('is-in'); io.unobserve(e.target); } });
+    }, { rootMargin: '0px 0px -8% 0px' });
+    cards.forEach((c) => io.observe(c));
+  }
 
-  /* ---------- Touch / narrow: accordion ---------- */
-  items.forEach((li) => {
-    const btn = li.querySelector('.roster__row');
-    btn.addEventListener('click', () => {
-      if (!touchMode()) return;
-      const open = !li.classList.contains('is-open');
-      items.forEach((o) => { o.classList.remove('is-open'); o.querySelector('.roster__row').setAttribute('aria-expanded', 'false'); });
-      if (open) { li.classList.add('is-open'); btn.setAttribute('aria-expanded', 'true'); }
+  /* ---------- Filtering ---------- */
+  const tabBtns = Array.from(tabsEl.querySelectorAll('.team3__tab'));
+  const ink = tabsEl.querySelector('.team3__tab-ink');
+  const sections = Array.from(root.querySelectorAll('.team3__group'));
+
+  function moveInk(btn) {
+    ink.style.width = btn.offsetWidth + 'px';
+    ink.style.transform = `translateX(${btn.offsetLeft}px)`;
+  }
+
+  function select(btn, focus) {
+    const f = btn.dataset.filter;
+    tabBtns.forEach((b) => {
+      const on = b === btn;
+      b.setAttribute('aria-selected', String(on));
+      b.tabIndex = on ? 0 : -1;
+    });
+    if (focus) btn.focus();
+    moveInk(btn);
+    // keep the active pill visible when the tab bar scrolls sideways on phones
+    if (tabsEl.scrollWidth > tabsEl.clientWidth) {
+      tabsEl.scrollTo({ left: btn.offsetLeft - (tabsEl.clientWidth - btn.offsetWidth) / 2, behavior: reduce ? 'auto' : 'smooth' });
+    }
+    root.classList.toggle('is-filtered', f !== 'all');
+    sections.forEach((s) => {
+      const show = f === 'all' || s.dataset.group === f;
+      s.hidden = !show;
+      if (show && !reduce) {
+        s.querySelectorAll('.team3__card').forEach((c) => {
+          c.classList.add('is-in');
+          c.classList.remove('is-pop'); void c.offsetWidth; c.classList.add('is-pop');
+        });
+      }
+    });
+    // page height changed — let pinned/scroll-linked effects re-measure
+    if (window.ScrollTrigger) window.ScrollTrigger.refresh();
+    // if the filter bar has scrolled off the top, bring it back so the new set is in view
+    if (tabsEl.getBoundingClientRect().top < 0) {
+      const smoother = window.ScrollSmoother && window.ScrollSmoother.get && window.ScrollSmoother.get();
+      if (smoother) smoother.scrollTo(tabsEl, !reduce, 'top 100px');
+      else window.scrollTo({ top: tabsEl.getBoundingClientRect().top + window.scrollY - 100, behavior: reduce ? 'auto' : 'smooth' });
+    }
+  }
+
+  tabBtns.forEach((b, i) => {
+    b.addEventListener('click', () => select(b, false));
+    b.addEventListener('keydown', (e) => {
+      let j = -1;
+      if (e.key === 'ArrowRight') j = (i + 1) % tabBtns.length;
+      else if (e.key === 'ArrowLeft') j = (i - 1 + tabBtns.length) % tabBtns.length;
+      else if (e.key === 'Home') j = 0;
+      else if (e.key === 'End') j = tabBtns.length - 1;
+      if (j > -1) { e.preventDefault(); select(tabBtns[j], true); }
     });
   });
 
-  /* ---------- Mouse: floating portrait, placed beside the name (never over it) ---------- */
-  let active = -1;
-  let tx = 0, ty = 0, x = 0, y = 0, rot = 0, raf = 0, placed = false, anchorX = 0;
-  const W = () => card.offsetWidth || 240;
-  const H = () => card.offsetHeight || 300;
-
-  // Where the active person's name ends (plus the 20px it slides on hover).
-  function measureAnchor(li) {
-    const t = li.querySelector('.roster__name-t');
-    anchorX = t ? t.getBoundingClientRect().right + 20 : 0;
-  }
-  function aim(clientY) {
-    const w = W(), h = H();
-    tx = Math.min(Math.max(16, anchorX + 44), window.innerWidth - w - 16);   // right of the name; tucks back in on narrow desktops
-    ty = Math.min(Math.max(88, clientY - h / 2), window.innerHeight - h - 16);
-    if (!placed || reduce) { x = tx; y = ty; placed = true; }
-  }
-
-  function show(i) {
-    if (touchMode()) return;
-    const m = people[i];
-    active = i;
-    items.forEach((li, k) => li.classList.toggle('is-active', k === i));
-    root.classList.add('is-hovering');
-    if (m.photo) { fImg.src = m.photo; fImg.style.display = 'block'; fMono.style.display = 'none'; }
-    else { fImg.removeAttribute('src'); fImg.style.display = 'none'; fMono.style.display = 'grid'; fMono.textContent = initials(m); }
-    fName.textContent = m.name;
-    fRole.textContent = m.role;
-    floatEl.classList.add('is-on');
-    if (!raf) loop();
-  }
-  function hide() {
-    active = -1;
-    items.forEach((li) => li.classList.remove('is-active'));
-    root.classList.remove('is-hovering');
-    floatEl.classList.remove('is-on');
-  }
-  function loop() {
-    const px = x;
-    x += (tx - x) * 0.16;
-    y += (ty - y) * 0.16;
-    const vy = y - (loop.py || y); loop.py = y;
-    rot += ((Math.max(-5, Math.min(5, vy * 0.35))) - rot) * 0.18;     // leans slightly as it follows the cursor up and down
-    floatEl.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0) rotate(${reduce ? 0 : rot.toFixed(2)}deg)`;
-    raf = floatEl.classList.contains('is-on') || Math.abs(tx - x) > 0.4 ? requestAnimationFrame(loop) : 0;
-  }
-
-  items.forEach((li, i) => {
-    li.addEventListener('pointerenter', (e) => { if (e.pointerType === 'touch') return; measureAnchor(li); aim(e.clientY); show(i); });
-    li.addEventListener('pointermove', (e) => { if (e.pointerType !== 'touch') aim(e.clientY); });
-    li.addEventListener('pointerleave', (e) => { if (e.pointerType !== 'touch') hide(); });
-    // keyboard: show the portrait beside the focused row
-    li.querySelector('.roster__row').addEventListener('focus', () => {
-      if (touchMode()) return;
-      const r = li.getBoundingClientRect();
-      measureAnchor(li); aim(r.top + r.height / 2); show(i);
-    });
-    li.querySelector('.roster__row').addEventListener('blur', hide);
-  });
-  window.addEventListener('scroll', () => { if (active > -1 && !raf) loop(); }, { passive: true });
-
-  // warm the full portraits on first approach so the card never waits on the network
-  let warmed = false;
-  root.addEventListener('pointerenter', () => {
-    if (warmed || touchMode()) return; warmed = true;
-    people.forEach((m) => { if (m.photo) { const im = new Image(); im.src = m.photo; } });
-  }, { once: true });
-
-  if (window.G29_lazyLoadBg) window.G29_lazyLoadBg(root);
+  const syncInk = () => moveInk(tabBtns.find((b) => b.getAttribute('aria-selected') === 'true') || tabBtns[0]);
+  syncInk();
+  window.addEventListener('resize', syncInk, { passive: true });
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(syncInk);
 })();

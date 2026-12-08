@@ -39,30 +39,38 @@
 <div id="smooth-wrapper">
 <div id="smooth-content">
 
-<main class="team2">
+<main class="team3">
 
-  <div class="container property-breadcrumb team2__crumb">
+  <!-- Soft gradient glow behind the header -->
+  <div class="team3__glow" aria-hidden="true"><span></span><span></span><span></span></div>
+
+  <div class="container property-breadcrumb team3__crumb">
     <a href="index.html">Home</a> <span aria-hidden="true">/</span>
     <a href="index.html#about">About</a> <span aria-hidden="true">/</span>
     <span>Our Team</span>
   </div>
 
-  <!-- Team — minimalist roster, built by assets/js/team-roster.js.
+  <!-- Team — card grid with team filters, built by assets/js/team-roster.js.
        Reached from the "Meet the team" link in the homepage About section. -->
-  <section class="container team2__head" aria-labelledby="team-heading">
-    <div class="team2__intro">
-      <span class="team2__eyebrow" data-reveal="fade-up">G29 Property Consults &middot; Team</span>
-      <h1 class="team2__title" id="team-heading" data-reveal="fade-up">The people behind <span>your property.</span></h1>
+  <section class="container team3__head" aria-labelledby="team-heading">
+    <span class="team3__pill" data-reveal="fade-up"><span class="team3__pill-dot" aria-hidden="true"></span>Our team</span>
+    <h1 class="team3__title" id="team-heading" data-reveal="fade-up">The people behind<br><span>your property.</span></h1>
+    <p class="team3__lede" data-reveal="fade-up">The people who manage, maintain and care for property across Accra &mdash; every day, on site.</p>
+    <div class="team3__actions" data-reveal="fade-up">
+      <a href="contact.html" class="team3__btn team3__btn--dark">Book a viewing</a>
+      <a href="https://wa.me/233549933727" target="_blank" rel="noopener" class="team3__btn team3__btn--light">WhatsApp us</a>
     </div>
-    <div class="team2__aside" data-reveal="fade-up">
-      <p class="team2__count"><strong id="teamCount">13</strong><span>people, one standard of care</span></p>
-      <p class="team2__lede">The people who manage, maintain and care for property across Accra &mdash; every day, on site.</p>
-      <p class="team2__hint"><span class="team2__hint-dot" aria-hidden="true"></span><span class="hint-mouse">Hover a name to meet them</span><span class="hint-touch">Tap a name to meet them</span></p>
-    </div>
+    <dl class="team3__stats" data-reveal="fade-up">
+      <div><dt>People</dt><dd id="teamCount">13</dd></div>
+      <div><dt>Teams</dt><dd id="teamGroups">3</dd></div>
+      <div><dt>Based in</dt><dd>Accra</dd></div>
+    </dl>
   </section>
 
-  <section class="container roster" id="roster" aria-label="The G29 team"></section>
-
+  <section class="container team3__body" aria-label="The G29 team">
+    <div class="team3__tabs" role="tablist" aria-label="Filter by team" id="teamTabs"></div>
+    <div class="team3__groups" id="roster"></div>
+  </section>
 
 </main>
 
