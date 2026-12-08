@@ -17,15 +17,15 @@
     {
       label: 'Leadership',
       members: [
-        { name: 'Gynette Koranteng', role: 'Chief Executive Officer', photo: IMG + 'gynette-koranteng-portrait.jpg' },
+        { name: 'Gynette Koranteng', role: 'Chief Executive Officer', photo: IMG + 'gynette-koranteng-headshot.jpg' },
         { name: 'Samuel Koranteng', role: 'Director', photo: null }
       ]
     },
     {
       label: 'Administration',
       members: [
-        { name: 'Michael Ofori', role: 'Accounts and Administration Officer', photo: IMG + 'michael-ofori-portrait.jpg' },
-        { name: 'Estherphine Arthur', role: 'Administrative Assistant', photo: IMG + 'estherphine-arthur-portrait.jpg' },
+        { name: 'Michael Ofori', role: 'Accounts and Administration Officer', photo: IMG + 'michael-ofori-headshot.jpg' },
+        { name: 'Estherphine Arthur', role: 'Administrative Assistant', photo: IMG + 'estherphine-arthur-headshot.jpg' },
         { name: 'Owuraku Achampong Forkuo-Kyei', role: 'Operations Officer', photo: null },
         { name: 'Gladys Dsane', role: 'Administrator, FD Concepts', photo: null }
       ]
@@ -33,14 +33,14 @@
     {
       label: 'Facilities',
       members: [
-        { name: 'John Emmanuel Forde', role: 'Facilities Supervisor', photo: IMG + 'john-emmanuel-forde-portrait.jpg' },
+        { name: 'John Emmanuel Forde', role: 'Facilities Supervisor', photo: IMG + 'john-emmanuel-forde-headshot.jpg' },
         // the rest of the facility team reports to the Supervisor — shown indented beneath
-        { name: 'Richmond Odoom', role: 'Facilities Coordinator', photo: IMG + 'richmond-odoom-portrait.jpg', sub: true },
-        { name: 'Belinda Konadu Yiadom', role: 'Facility Officer', photo: IMG + 'belinda-yiadom-portrait.jpg', sub: true },
-        { name: 'Emmanuel Idi Dowuona', role: 'Facility Officer', photo: IMG + 'emmanuel-idi-dowuona-portrait.jpg', sub: true },
-        { name: 'Isaac Lamptey', role: 'Facility Officer', photo: IMG + 'isaac-lamptey-portrait.jpg', sub: true },
-        { name: 'Patrick Sampson', role: 'General Services and Facility Officer', photo: IMG + 'patrick-sampson-portrait.jpg', sub: true },
-        { name: 'Kobena Essandoh Coleman', role: 'Facility Assistant', photo: IMG + 'kobena-coleman-portrait.jpg', sub: true }
+        { name: 'Richmond Odoom', role: 'Facilities Coordinator', photo: IMG + 'richmond-odoom-headshot.jpg', sub: true },
+        { name: 'Belinda Konadu Yiadom', role: 'Facility Officer', photo: IMG + 'belinda-yiadom-headshot.jpg', sub: true },
+        { name: 'Emmanuel Idi Dowuona', role: 'Facility Officer', photo: IMG + 'emmanuel-idi-dowuona-headshot.jpg', sub: true },
+        { name: 'Isaac Lamptey', role: 'Facility Officer', photo: IMG + 'isaac-lamptey-headshot.jpg', sub: true },
+        { name: 'Patrick Sampson', role: 'General Services and Facility Officer', photo: IMG + 'patrick-sampson-headshot.jpg', sub: true },
+        { name: 'Kobena Essandoh Coleman', role: 'Facility Assistant', photo: IMG + 'kobena-coleman-headshot.jpg', sub: true }
       ]
     }
   ];
