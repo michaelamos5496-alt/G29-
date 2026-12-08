@@ -4,6 +4,7 @@
   Groups: Leadership / Administration / Facilities. A row of pill tabs filters
   the grid (All shows every group under its own label). Each person is a
   rounded card: 4:5 portrait on a soft grey plate, name, role and team tag.
+  On phones each team is a sideways swipe row with dots (style.css).
   Members without a `photo` get a gradient monogram card (their initials) —
   add `photo` (4:5 portrait, 720x900) and a small copy in
   assets/images/team/thumbs/ when provided.
@@ -90,6 +91,7 @@
         </li>`;
         }).join('')}
       </ul>
+      <div class="team3__dots" aria-hidden="true">${g.members.map(() => '<span></span>').join('')}</div>
     </section>`).join('');
 
   const countEl = document.getElementById('teamCount');
@@ -104,10 +106,33 @@
   if (!reduce && 'IntersectionObserver' in window) {
     root.classList.add('is-animated');
     io = new IntersectionObserver((entries) => {
-      entries.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('is-in'); io.unobserve(e.target); } });
+      // On phones each team is a sideways swipe row; bring the whole row in together
+      // so cards waiting off to the right aren't still hidden when swiped to.
+      entries.forEach((e) => {
+        if (!e.isIntersecting) return;
+        e.target.parentElement.querySelectorAll('.team3__card').forEach((c) => { c.classList.add('is-in'); io.unobserve(c); });
+      });
     }, { rootMargin: '0px 0px -8% 0px' });
     cards.forEach((c) => io.observe(c));
   }
+
+  /* ---------- Phones: keep each swipe row's dots in step ---------- */
+  root.querySelectorAll('.team3__group').forEach((g) => {
+    const row = g.querySelector('.team3__grid');
+    const rowCards = Array.from(row.children);
+    const dots = Array.from(g.querySelectorAll('.team3__dots span'));
+    let ticking = false;
+    const sync = () => {
+      ticking = false;
+      const max = row.scrollWidth - row.clientWidth;
+      const step = (rowCards[1] ? rowCards[1].offsetLeft - rowCards[0].offsetLeft : 0) || 1;
+      // at the far end the last card can't snap to the start, so treat "fully scrolled" as last
+      const i = max > 0 && row.scrollLeft >= max - 2 ? rowCards.length - 1 : Math.round(row.scrollLeft / step);
+      dots.forEach((d, k) => d.classList.toggle('is-on', k === i));
+    };
+    row.addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(sync); } }, { passive: true });
+    sync();
+  });
 
   /* ---------- Filtering ---------- */
   const tabBtns = Array.from(tabsEl.querySelectorAll('.team3__tab'));
