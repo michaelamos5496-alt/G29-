@@ -47,20 +47,21 @@
 
   <!-- Christmas splash video (mobile/tablet, homepage only, once per visit).
        Stops by itself on 27 December 2026. ?splash=1 forces it for testing.
-       Inline so it covers the page before first paint. If the video can't
-       start within 3s it gets out of the way.
-       To remove: delete this <style> + <script> and assets/videos/splash-christmas-*.mp4 -->
+       Inline so it covers the page before first paint. A still of the
+       first frame shows until the video starts; if it can't start within 8s
+       the splash gets out of the way. The hero video waits for this one to
+       buffer (g29:splashready) so they don't compete for bandwidth.
+       To remove: delete this <style> + <script> and assets/videos/splash-christmas-* -->
   <style>
-    .splash { position: fixed; inset: 0; z-index: 10000; background: #04100f; transition: opacity .6s ease; touch-action: none; }
-    .splash video { width: 100%; height: 100%; object-fit: cover; display: block; opacity: 0; transition: opacity .4s ease; }
-    .splash.is-playing video { opacity: 1; }
+    .splash { position: fixed; inset: 0; z-index: 10000; background: #04100f center / cover no-repeat; transition: opacity .6s ease; touch-action: none; }
+    .splash video { width: 100%; height: 100%; object-fit: cover; display: block; }
     .splash.is-done { opacity: 0; pointer-events: none; }
     .splash button { position: absolute; right: calc(16px + env(safe-area-inset-right)); bottom: calc(20px + env(safe-area-inset-bottom)); min-height: 44px; padding: 0 20px; border: 1px solid rgba(255,255,255,.4); border-radius: 999px; background: rgba(4,16,15,.55); color: #fff; font: inherit; font-size: 14px; cursor: pointer; }
     html.has-splash { overflow: hidden; }
   </style>
   <script>
     (function () {
-      var KEY = 'g29SplashSeen', forced = /[?&]splash=1\b/.test(location.search);
+      var KEY = 'g29SplashSeen2', forced = /[?&]splash=1\b/.test(location.search);
       if (!forced) {
         var seen = false;
         try { seen = sessionStorage.getItem(KEY) === '1'; } catch (e) {}
@@ -68,16 +69,24 @@
         if (seen || !touch || location.hash || window.G29_LITE || new Date() >= new Date(2026, 11, 27) ||
             (navigator.connection || {}).saveData || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
       }
-      try { sessionStorage.setItem(KEY, '1'); } catch (e) {}
 
       var root = document.documentElement, box = document.createElement('div');
       box.className = 'splash';
       box.innerHTML = '<video muted playsinline preload="auto" aria-label="Merry Christmas from G29 Property Consults"></video><button type="button">Skip</button>';
       var v = box.firstChild, over = false;
       v.muted = true;
-      v.src = 'assets/videos/splash-christmas-' + (innerHeight >= innerWidth ? 'portrait' : 'landscape') + '.mp4';
+      var file = 'assets/videos/splash-christmas-' + (innerHeight >= innerWidth ? 'portrait' : 'landscape') + '-v2';
+      var still = new Image(); still.fetchPriority = 'high'; still.src = file + '.jpg';
+      box.style.backgroundImage = 'url(' + file + '.jpg)';
+      v.poster = file + '.jpg';
+      v.src = file + '.mp4';
 
       window.G29_SPLASH = true; // finder-popup.js waits for g29:splashdone
+      function ready() {
+        if (window.G29_SPLASH_READY) return;
+        window.G29_SPLASH_READY = true;
+        document.dispatchEvent(new Event('g29:splashready'));
+      }
       function done() {
         if (over) return;
         over = true;
@@ -85,11 +94,20 @@
         root.classList.remove('has-splash');
         box.classList.add('is-done');
         window.G29_SPLASH = false;
+        ready();
         document.dispatchEvent(new Event('g29:splashdone'));
         setTimeout(function () { box.remove(); }, 700);
       }
-      var noStart = setTimeout(done, 3000), cap = setTimeout(done, 10000);
-      v.addEventListener('playing', function () { clearTimeout(noStart); box.classList.add('is-playing'); });
+      var noStart = setTimeout(done, 8000), cap = setTimeout(done, 18000);
+      v.addEventListener('playing', function () {
+        clearTimeout(noStart);
+        box.classList.add('is-playing');
+        try { sessionStorage.setItem(KEY, '1'); } catch (e) {}
+      });
+      // Frozen midway (no progress for 4s): move on.
+      var stall;
+      v.addEventListener('timeupdate', function () { clearTimeout(stall); stall = setTimeout(done, 4000); });
+      v.addEventListener('canplaythrough', ready);
       v.addEventListener('ended', done);
       v.addEventListener('error', done);
       box.lastChild.addEventListener('click', done);
@@ -98,7 +116,8 @@
       root.classList.add('has-splash');
       document.body.appendChild(box);
       var p = v.play();
-      if (p && p.catch) p.catch(done);
+      // Autoplay refused (e.g. iPhone Low Power Mode): show the still briefly instead.
+      if (p && p.catch) p.catch(function () { setTimeout(done, 2500); });
     })();
   </script>
 
@@ -191,7 +210,8 @@
             }
             /* Safety net: if this device claims HEVC but can't actually decode it, fall back to H.264 once. */
             v.addEventListener('error', function () { if (useH) { useH = false; start(); } });
-            start();
+            if (window.G29_SPLASH && !window.G29_SPLASH_READY) document.addEventListener('g29:splashready', start, { once: true });
+            else start();
           })();
         </script>
         <div class="walkthrough__gradient"></div>
