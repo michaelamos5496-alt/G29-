@@ -107,7 +107,13 @@
       // Frozen midway (no progress for 6s): move on.
       var stall;
       v.addEventListener('timeupdate', function () { clearTimeout(stall); stall = setTimeout(done, 6000); });
-      v.addEventListener('canplaythrough', ready);
+      // Let the hero video start downloading only once this one is loaded, or 10s ahead.
+      function checkLead() {
+        var b = v.buffered;
+        if (b.length && b.end(b.length - 1) >= Math.min(v.duration - 0.3, v.currentTime + 10)) ready();
+      }
+      v.addEventListener('progress', checkLead);
+      v.addEventListener('timeupdate', checkLead);
       v.addEventListener('ended', done);
       // Loading failed: try once more, then move on.
       var retried = false;
