@@ -45,7 +45,7 @@
 
 <body>
 
-  <!-- Christmas splash video (mobile/tablet, homepage only, once per visit).
+  <!-- Christmas splash video (all screen sizes, homepage only, once per visit).
        Stops by itself on 27 December 2026. ?splash=1 forces it for testing.
        Inline so it covers the page before first paint. A still of the
        first frame shows until the video starts; if it can't start within 8s
@@ -65,8 +65,7 @@
       if (!forced) {
         var seen = false;
         try { seen = sessionStorage.getItem(KEY) === '1'; } catch (e) {}
-        var touch = matchMedia('(max-width: 1024px)').matches || !matchMedia('(hover: hover) and (pointer: fine)').matches;
-        if (seen || !touch || location.hash || window.G29_LITE || new Date() >= new Date(2026, 11, 27) ||
+        if (seen || location.hash || window.G29_LITE || new Date() >= new Date(2026, 11, 27) ||
             (navigator.connection || {}).saveData || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
       }
 
@@ -79,7 +78,9 @@
       var still = new Image(); still.fetchPriority = 'high'; still.src = file + '.jpg';
       box.style.backgroundImage = 'url(' + file + '.jpg)';
       v.poster = file + '.jpg';
-      v.src = file + '.mp4';
+      // Sharper 1080p cut for desktop screens.
+      var desktop = innerWidth > 1024 && innerWidth > innerHeight && matchMedia('(hover: hover) and (pointer: fine)').matches;
+      v.src = desktop ? file.replace('-v2', '-hd-v2.mp4') : file + '.mp4';
 
       window.G29_SPLASH = true; // finder-popup.js waits for g29:splashdone
       function ready() {
