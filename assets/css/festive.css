@@ -1,0 +1,126 @@
+/* ==========================================================================
+   Christmas / New Year theme (see assets/js/festive.js)
+   Loaded with media="(max-width: 1024px)", so desktop never sees it. Every
+   rule also needs html.festive, which festive.js only adds in season.
+   To remove the theme: delete this file, festive.js and their tags.
+   ========================================================================== */
+.festive {
+  --festive-red: #B3202E;
+  --festive-gold: #F0C75E;
+}
+
+/* festive.js adds its elements with [hidden] so they stay invisible wherever
+   this stylesheet doesn't apply. */
+.festive .festive-lights[hidden],
+.festive .festive-snow[hidden],
+.festive .festive-hat[hidden],
+.festive .festive-greeting[hidden] { display: block; }
+
+/* ---- Fairy lights: a wire plus two bulb sets that twinkle in turn ---- */
+.festive-lights {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 100%;
+  height: 26px;
+  pointer-events: none;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='26'%3E%3Cpath d='M0 1Q40 17 80 1Q120 17 160 1' fill='none' stroke='%231F5A45' stroke-width='1.5'/%3E%3C/svg%3E") 0 0 / 160px 26px repeat-x;
+}
+.festive-lights::before,
+.festive-lights::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  animation: festiveTwinkle 2.8s ease-in-out infinite;
+}
+.festive-lights::before {
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='26'%3E%3Cg fill='%23D8323F'%3E%3Ccircle cx='20' cy='13' r='7' opacity='.22'/%3E%3Cellipse cx='20' cy='13' rx='3' ry='4.2'/%3E%3C/g%3E%3Cg fill='%2359C2BF'%3E%3Ccircle cx='100' cy='13' r='7' opacity='.22'/%3E%3Cellipse cx='100' cy='13' rx='3' ry='4.2'/%3E%3C/g%3E%3C/svg%3E") 0 0 / 160px 26px repeat-x;
+}
+.festive-lights::after {
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='26'%3E%3Cg fill='%23F0B93A'%3E%3Ccircle cx='60' cy='13' r='7' opacity='.25'/%3E%3Cellipse cx='60' cy='13' rx='3' ry='4.2'/%3E%3C/g%3E%3Cg fill='%232F9E62'%3E%3Ccircle cx='140' cy='13' r='7' opacity='.22'/%3E%3Cellipse cx='140' cy='13' rx='3' ry='4.2'/%3E%3C/g%3E%3C/svg%3E") 0 0 / 160px 26px repeat-x;
+  animation-delay: -1.4s;
+}
+@keyframes festiveTwinkle {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.4; }
+}
+.festive .nav.is-menu-open .festive-lights { visibility: hidden; }
+.festive .footer-band > .festive-lights { top: 0; }
+
+/* ---- Hat on the nav logo ---- */
+.festive .nav__logo { position: relative; }
+.festive-hat {
+  position: absolute;
+  left: 1px;
+  top: -8px;
+  width: 24px;
+  height: 18px;
+  transform: rotate(-14deg);
+  pointer-events: none;
+}
+
+/* ---- Snow, with a few gold flecks ---- */
+.festive-snow {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  overflow: hidden;
+  pointer-events: none;
+}
+.festive-snow i {
+  position: absolute;
+  top: -10px;
+  left: var(--x);
+  width: var(--s);
+  height: var(--s);
+  border-radius: 50%;
+  background: #fff;
+  opacity: var(--o);
+  animation: festiveFall var(--t) linear var(--d) infinite;
+  animation-play-state: paused;
+}
+.festive-snow i:nth-child(4n) { background: var(--festive-gold); }
+.festive-snow.is-running i { animation-play-state: running; }
+@keyframes festiveFall {
+  50% { transform: translate3d(18px, 60vh, 0); }
+  100% { transform: translate3d(-6px, 120vh, 0); }
+}
+/* Snow sits in front of the photo but behind the footer text. */
+.festive .footer-band__inner { position: relative; z-index: 2; }
+
+/* ---- Greeting ---- */
+.festive-greeting {
+  color: var(--festive-gold);
+  font-family: Georgia, 'Times New Roman', serif;
+  font-style: italic;
+  font-weight: 400;
+  letter-spacing: 0;
+  text-transform: none;
+  line-height: 1.25;
+  text-wrap: balance;
+}
+.walkthrough__hint .festive-greeting {
+  width: max-content;
+  max-width: 86vw;
+  margin: 0 auto 22px;
+  font-size: clamp(26px, 7.4vw, 40px);
+  text-shadow: 0 1px 14px rgba(6, 14, 26, 0.75);
+}
+.footer-band .festive-greeting { margin: 0 0 14px; font-size: 22px; }
+.nav-menu__foot .festive-greeting { font-size: 20px; text-align: center; }
+
+/* ---- Berry-red main buttons (white on #B3202E is 6.6:1) ---- */
+.festive .btn-primary,
+.festive .contact-teaser .btn-primary,
+.festive .team3__btn--dark,
+.festive .c3__btn--dark,
+.festive .nav-menu__cta {
+  background: var(--festive-red);
+  color: #fff;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .festive-lights::before,
+  .festive-lights::after { animation: none; }
+  .festive .festive-snow[hidden] { display: none; }
+}
