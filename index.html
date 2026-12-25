@@ -45,6 +45,63 @@
 
 <body>
 
+  <!-- Christmas splash video (mobile/tablet, homepage only, once per visit).
+       Stops by itself on 27 December 2026. ?splash=1 forces it for testing.
+       Inline so it covers the page before first paint. If the video can't
+       start within 3s it gets out of the way.
+       To remove: delete this <style> + <script> and assets/videos/splash-christmas-*.mp4 -->
+  <style>
+    .splash { position: fixed; inset: 0; z-index: 10000; background: #04100f; transition: opacity .6s ease; touch-action: none; }
+    .splash video { width: 100%; height: 100%; object-fit: cover; display: block; opacity: 0; transition: opacity .4s ease; }
+    .splash.is-playing video { opacity: 1; }
+    .splash.is-done { opacity: 0; pointer-events: none; }
+    .splash button { position: absolute; right: calc(16px + env(safe-area-inset-right)); bottom: calc(20px + env(safe-area-inset-bottom)); min-height: 44px; padding: 0 20px; border: 1px solid rgba(255,255,255,.4); border-radius: 999px; background: rgba(4,16,15,.55); color: #fff; font: inherit; font-size: 14px; cursor: pointer; }
+    html.has-splash { overflow: hidden; }
+  </style>
+  <script>
+    (function () {
+      var KEY = 'g29SplashSeen', forced = /[?&]splash=1\b/.test(location.search);
+      if (!forced) {
+        var seen = false;
+        try { seen = sessionStorage.getItem(KEY) === '1'; } catch (e) {}
+        var touch = matchMedia('(max-width: 1024px)').matches || !matchMedia('(hover: hover) and (pointer: fine)').matches;
+        if (seen || !touch || location.hash || window.G29_LITE || new Date() >= new Date(2026, 11, 27) ||
+            (navigator.connection || {}).saveData || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      }
+      try { sessionStorage.setItem(KEY, '1'); } catch (e) {}
+
+      var root = document.documentElement, box = document.createElement('div');
+      box.className = 'splash';
+      box.innerHTML = '<video muted playsinline preload="auto" aria-label="Merry Christmas from G29 Property Consults"></video><button type="button">Skip</button>';
+      var v = box.firstChild, over = false;
+      v.muted = true;
+      v.src = 'assets/videos/splash-christmas-' + (innerHeight >= innerWidth ? 'portrait' : 'landscape') + '.mp4';
+
+      window.G29_SPLASH = true; // finder-popup.js waits for g29:splashdone
+      function done() {
+        if (over) return;
+        over = true;
+        clearTimeout(noStart); clearTimeout(cap);
+        root.classList.remove('has-splash');
+        box.classList.add('is-done');
+        window.G29_SPLASH = false;
+        document.dispatchEvent(new Event('g29:splashdone'));
+        setTimeout(function () { box.remove(); }, 700);
+      }
+      var noStart = setTimeout(done, 3000), cap = setTimeout(done, 10000);
+      v.addEventListener('playing', function () { clearTimeout(noStart); box.classList.add('is-playing'); });
+      v.addEventListener('ended', done);
+      v.addEventListener('error', done);
+      box.lastChild.addEventListener('click', done);
+      document.addEventListener('keydown', function (e) { if (e.key === 'Escape') done(); });
+
+      root.classList.add('has-splash');
+      document.body.appendChild(box);
+      var p = v.play();
+      if (p && p.catch) p.catch(done);
+    })();
+  </script>
+
   <!-- Scroll progress rail -->
   <div class="progress-line" aria-hidden="true"><span class="progress-line__fill" id="progressFill"></span></div>
 
@@ -598,7 +655,7 @@
   <script src="assets/js/dynamic-island.js" defer></script>
   <script src="assets/js/festive.js?v=4" defer></script>
   <script src="assets/js/floating-contact.js" defer></script>
-<script src="assets/js/finder-popup.js" defer></script>
+<script src="assets/js/finder-popup.js?v=2" defer></script>
 </body>
 
 </html>

@@ -4,3 +4,6 @@
 # Original 35MB HEVC hero master — the site uses the compressed hero-final*.mp4 instead
 assets/videos/HERO VIDEO FINAL.mp4
 assets/videos/about video.mp4
+
+# Full-length Christmas masters — the splash uses the trimmed splash-christmas-*.mp4 instead
+assets/videos/G29_Christmas_*.mp4
