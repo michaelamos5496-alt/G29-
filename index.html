@@ -48,14 +48,16 @@
   <!-- Christmas splash video (all screen sizes, homepage only). Plays on every
        visit and refresh, but not when arriving from another page of this site.
        Stops by itself on 27 December 2026. ?splash=1 forces it for testing.
-       Inline so it covers the page before first paint. A still of the
-       first frame shows until the video starts; if it can't start within 8s
-       the splash gets out of the way. The hero video waits for this one to
+       Inline so it covers the page before first paint. Plays the full
+       16.6s video. If it can't start within 8s the splash gets out of the way;
+       if autoplay is refused, a still of the greeting shows briefly. The hero video waits for this one to
        buffer (g29:splashready) so they don't compete for bandwidth.
        To remove: delete this <style> + <script> and assets/videos/splash-christmas-* -->
   <style>
     .splash { position: fixed; inset: 0; z-index: 10000; background: #04100f center / cover no-repeat; transition: opacity .6s ease; touch-action: none; }
     .splash video { width: 100%; height: 100%; object-fit: cover; display: block; }
+    /* Landscape: always show the whole frame, never zoomed or cropped. */
+    @media (orientation: landscape) { .splash video { object-fit: contain; } }
     .splash.is-done { opacity: 0; pointer-events: none; }
     .splash button { position: absolute; right: calc(16px + env(safe-area-inset-right)); bottom: calc(20px + env(safe-area-inset-bottom)); min-height: 44px; padding: 0 20px; border: 1px solid rgba(255,255,255,.4); border-radius: 999px; background: rgba(4,16,15,.55); color: #fff; font: inherit; font-size: 14px; cursor: pointer; }
     html.has-splash { overflow: hidden; }
@@ -75,13 +77,10 @@
       box.innerHTML = '<video muted playsinline preload="auto" aria-label="Merry Christmas from G29 Property Consults"></video><button type="button">Skip</button>';
       var v = box.firstChild, over = false;
       v.muted = true;
-      var file = 'assets/videos/splash-christmas-' + (innerHeight >= innerWidth ? 'portrait' : 'landscape') + '-v2';
-      var still = new Image(); still.fetchPriority = 'high'; still.src = file + '.jpg';
-      box.style.backgroundImage = 'url(' + file + '.jpg)';
-      v.poster = file + '.jpg';
+      var file = 'assets/videos/splash-christmas-' + (innerHeight >= innerWidth ? 'portrait' : 'landscape') + '-v3';
       // Sharper 1080p cut for desktop screens.
       var desktop = innerWidth > 1024 && innerWidth > innerHeight && matchMedia('(hover: hover) and (pointer: fine)').matches;
-      v.src = desktop ? file.replace('-v2', '-hd-v2.mp4') : file + '.mp4';
+      v.src = desktop ? file.replace('-v3', '-hd-v3.mp4') : file + '.mp4';
 
       window.G29_SPLASH = true; // finder-popup.js waits for g29:splashdone
       function ready() {
@@ -100,25 +99,49 @@
         document.dispatchEvent(new Event('g29:splashdone'));
         setTimeout(function () { box.remove(); }, 700);
       }
-      var noStart = setTimeout(done, 8000), cap = setTimeout(done, 18000);
+      var noStart = setTimeout(done, 8000), cap = setTimeout(done, 40000);
       v.addEventListener('playing', function () {
         clearTimeout(noStart);
         box.classList.add('is-playing');
       });
-      // Frozen midway (no progress for 4s): move on.
+      // Frozen midway (no progress for 6s): move on.
       var stall;
-      v.addEventListener('timeupdate', function () { clearTimeout(stall); stall = setTimeout(done, 4000); });
+      v.addEventListener('timeupdate', function () { clearTimeout(stall); stall = setTimeout(done, 6000); });
       v.addEventListener('canplaythrough', ready);
       v.addEventListener('ended', done);
-      v.addEventListener('error', done);
+      // Loading failed: try once more, then move on.
+      var retried = false;
+      v.addEventListener('error', function () {
+        if (over) return;
+        if (retried) return done();
+        retried = true;
+        setTimeout(function () { if (!over) { v.load(); play(); } }, 400);
+      });
       box.lastChild.addEventListener('click', done);
       document.addEventListener('keydown', function (e) { if (e.key === 'Escape') done(); });
 
       root.classList.add('has-splash');
       document.body.appendChild(box);
-      var p = v.play();
-      // Autoplay refused (e.g. iPhone Low Power Mode): show the still briefly instead.
-      if (p && p.catch) p.catch(function () { setTimeout(done, 2500); });
+      play();
+
+      function play() {
+        var p = v.play();
+        if (p && p.catch) p.catch(function (e) { if (e && e.name === 'NotAllowedError') still(); });
+      }
+      // Autoplay refused (e.g. iPhone Low Power Mode): show a still of the greeting instead.
+      function still() {
+        var img = new Image();
+        img.onload = function () {
+          if (over) return;
+          clearTimeout(noStart);
+          v.style.display = 'none';
+          box.style.backgroundImage = 'url(' + img.src + ')';
+          if (innerWidth > innerHeight) box.style.backgroundSize = 'contain';
+          setTimeout(done, 3500);
+        };
+        img.onerror = done;
+        img.src = file + '.jpg';
+      }
     })();
   </script>
 
