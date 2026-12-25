@@ -1,7 +1,6 @@
 /* ==========================================================================
    Christmas / New Year theme (see assets/js/festive.js)
-   Loaded with media="(max-width: 1024px)", so desktop never sees it. Every
-   rule also needs html.festive, which festive.js only adds in season.
+   All screen sizes. Needs html.festive, which festive.js only adds in season.
    To remove the theme: delete this file, festive.js and their tags.
    ========================================================================== */
 .festive {
@@ -9,11 +8,10 @@
   --festive-gold: #F0C75E;
 }
 
-/* festive.js adds its elements with [hidden] so they stay invisible wherever
-   this stylesheet doesn't apply. */
+/* festive.js adds its elements with [hidden] so they stay invisible until
+   this stylesheet has loaded. */
 .festive .festive-lights[hidden],
 .festive .festive-snow[hidden],
-.festive .festive-hat[hidden],
 .festive .festive-greeting[hidden] { display: block; }
 
 /* ---- Fairy lights: a wire plus two bulb sets that twinkle in turn ---- */
@@ -47,17 +45,9 @@
 .festive .nav.is-menu-open .festive-lights { visibility: hidden; }
 .festive .footer-band > .festive-lights { top: 0; }
 
-/* ---- Hat on the nav logo ---- */
-.festive .nav__logo { position: relative; }
-.festive-hat {
-  position: absolute;
-  left: 1px;
-  top: -8px;
-  width: 24px;
-  height: 18px;
-  transform: rotate(-14deg);
-  pointer-events: none;
-}
+/* ---- Christmas logo (swapped in by festive.js; taller than the usual mark) ---- */
+.festive .nav__logo img,
+.festive .footer-logo img { width: 36px; height: 45px; }
 
 /* ---- Snow, with a few gold flecks ---- */
 .festive-snow {
@@ -114,6 +104,7 @@
 .festive .contact-teaser .btn-primary,
 .festive .team3__btn--dark,
 .festive .c3__btn--dark,
+.festive .nav__cta,
 .festive .nav-menu__cta {
   background: var(--festive-red);
   color: #fff;

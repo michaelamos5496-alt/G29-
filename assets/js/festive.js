@@ -1,6 +1,5 @@
 /*
-  Christmas / New Year theme for phones and tablets. Styling lives in
-  assets/css/festive.css, which is only applied up to 1024px wide.
+  Christmas / New Year theme. Styling lives in assets/css/festive.css.
 
   Switches itself off after 6 January 2027. The greeting changes from
   Christmas to New Year on 27 December.
@@ -15,11 +14,9 @@
 
   document.documentElement.classList.add('festive');
 
-  // [hidden] keeps these invisible on desktop, where festive.css isn't applied.
-  // (It has no effect on <svg> itself, hence the hat's <span>.)
+  // [hidden] keeps these invisible until festive.css has loaded.
   const lights = '<div class="festive-lights" aria-hidden="true" hidden></div>';
   const hello = (tag, text) => `<${tag} class="festive-greeting" hidden>${text}</${tag}>`;
-  const hat = '<span class="festive-hat" aria-hidden="true" hidden><svg viewBox="0 0 24 18" width="24" height="18"><path d="M4 13C5 6 9 2 14 2c4 0 6 3 7 7l-3 .5C17 8 16 7.500 15.500 7.500L18 13z" fill="#C62835"/><rect x="2" y="12" width="18" height="4.500" rx="2.250" fill="#fff" stroke="#D5DBD9" stroke-width=".6"/><circle cx="20" cy="10" r="2.500" fill="#fff" stroke="#D5DBD9" stroke-width=".6"/></svg></span>';
 
   function addSnow(host) {
     const snow = document.createElement('div');
@@ -45,7 +42,9 @@
       if (el) el.insertAdjacentHTML(where, html);
     };
     add('#siteNav', 'beforeend', lights);
-    add('.nav__logo', 'beforeend', hat);
+    document.querySelectorAll('.nav__logo img, .footer-logo img').forEach((img) => {
+      img.src = 'assets/images/g29-icon-christmas.svg';
+    });
     add('.nav-menu__foot', 'afterbegin', hello('p', wish));
     add('.walkthrough__hint', 'afterbegin', hello('span', `${wish} from The Team That Cares`));
     add('.footer-band', 'afterbegin', lights);

@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://g29.vercel.app/sitemap.xml
+Sitemap: https://www.g29consults.com/sitemap.xml

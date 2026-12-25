@@ -4,7 +4,7 @@
   structured data once the page knows which listing/service it is showing.
 */
 (function () {
-  var BASE = 'https://g29.vercel.app/';
+  var BASE = 'https://www.g29consults.com/';
   var NAME = 'G29 Property Consults';
 
   function meta(attr, key, value) {
