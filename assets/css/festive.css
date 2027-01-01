@@ -1,17 +1,18 @@
 /* ==========================================================================
-   Christmas / New Year theme (see assets/js/festive.js)
+   New Year theme (see assets/js/festive.js)
    All screen sizes. Needs html.festive, which festive.js only adds in season.
    To remove the theme: delete this file, festive.js and their tags.
    ========================================================================== */
 .festive {
-  --festive-red: #B3202E;
   --festive-gold: #F0C75E;
+  --festive-midnight: #0B1730;
 }
 
 /* festive.js adds its elements with [hidden] so they stay invisible until
    this stylesheet has loaded. */
 .festive .festive-lights[hidden],
-.festive .festive-snow[hidden],
+.festive .festive-confetti[hidden],
+.festive .festive-fireworks[hidden],
 .festive .festive-greeting[hidden] { display: block; }
 
 /* ---- Fairy lights: a wire plus two bulb sets that twinkle in turn ---- */
@@ -22,7 +23,7 @@
   top: 100%;
   height: 26px;
   pointer-events: none;
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='26'%3E%3Cpath d='M0 1Q40 17 80 1Q120 17 160 1' fill='none' stroke='%231F5A45' stroke-width='1.5'/%3E%3C/svg%3E") 0 0 / 160px 26px repeat-x;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='26'%3E%3Cpath d='M0 1Q40 17 80 1Q120 17 160 1' fill='none' stroke='%238A7440' stroke-width='1.5'/%3E%3C/svg%3E") 0 0 / 160px 26px repeat-x;
 }
 .festive-lights::before,
 .festive-lights::after {
@@ -32,10 +33,10 @@
   animation: festiveTwinkle 2.8s ease-in-out infinite;
 }
 .festive-lights::before {
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='26'%3E%3Cg fill='%23D8323F'%3E%3Ccircle cx='20' cy='13' r='7' opacity='.22'/%3E%3Cellipse cx='20' cy='13' rx='3' ry='4.2'/%3E%3C/g%3E%3Cg fill='%2359C2BF'%3E%3Ccircle cx='100' cy='13' r='7' opacity='.22'/%3E%3Cellipse cx='100' cy='13' rx='3' ry='4.2'/%3E%3C/g%3E%3C/svg%3E") 0 0 / 160px 26px repeat-x;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='26'%3E%3Cg fill='%23F0B93A'%3E%3Ccircle cx='20' cy='13' r='7' opacity='.22'/%3E%3Cellipse cx='20' cy='13' rx='3' ry='4.2'/%3E%3C/g%3E%3Cg fill='%23FFE3A0'%3E%3Ccircle cx='100' cy='13' r='7' opacity='.22'/%3E%3Cellipse cx='100' cy='13' rx='3' ry='4.2'/%3E%3C/g%3E%3C/svg%3E") 0 0 / 160px 26px repeat-x;
 }
 .festive-lights::after {
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='26'%3E%3Cg fill='%23F0B93A'%3E%3Ccircle cx='60' cy='13' r='7' opacity='.25'/%3E%3Cellipse cx='60' cy='13' rx='3' ry='4.2'/%3E%3C/g%3E%3Cg fill='%232F9E62'%3E%3Ccircle cx='140' cy='13' r='7' opacity='.22'/%3E%3Cellipse cx='140' cy='13' rx='3' ry='4.2'/%3E%3C/g%3E%3C/svg%3E") 0 0 / 160px 26px repeat-x;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='26'%3E%3Cg fill='%23F0B93A'%3E%3Ccircle cx='60' cy='13' r='7' opacity='.25'/%3E%3Cellipse cx='60' cy='13' rx='3' ry='4.2'/%3E%3C/g%3E%3Cg fill='%23FFE3A0'%3E%3Ccircle cx='140' cy='13' r='7' opacity='.22'/%3E%3Cellipse cx='140' cy='13' rx='3' ry='4.2'/%3E%3C/g%3E%3C/svg%3E") 0 0 / 160px 26px repeat-x;
   animation-delay: -1.4s;
 }
 @keyframes festiveTwinkle {
@@ -45,38 +46,50 @@
 .festive .nav.is-menu-open .festive-lights { visibility: hidden; }
 .festive .footer-band > .festive-lights { top: 0; }
 
-/* ---- Christmas logo (swapped in by festive.js; taller than the usual mark) ---- */
-.festive .nav__logo img,
-.festive .footer-logo img { width: 36px; height: 45px; }
-
-/* ---- Snow, with a few gold flecks ---- */
-.festive-snow {
+/* ---- Confetti ---- */
+.festive-confetti {
   position: absolute;
   inset: 0;
   z-index: 1;
   overflow: hidden;
   pointer-events: none;
 }
-.festive-snow i {
+.festive-confetti i {
   position: absolute;
-  top: -10px;
+  top: -14px;
   left: var(--x);
   width: var(--s);
-  height: var(--s);
-  border-radius: 50%;
-  background: #fff;
+  height: calc(var(--s) * 1.8);
+  border-radius: 1px;
+  background: var(--festive-gold);
   opacity: var(--o);
   animation: festiveFall var(--t) linear var(--d) infinite;
   animation-play-state: paused;
 }
-.festive-snow i:nth-child(4n) { background: var(--festive-gold); }
-.festive-snow.is-running i { animation-play-state: running; }
+.festive-confetti i:nth-child(3n) { background: #FFF3D1; }
+.festive-confetti i:nth-child(5n) { background: #59C2BF; }
+.festive-confetti.is-running i { animation-play-state: running; }
 @keyframes festiveFall {
-  50% { transform: translate3d(18px, 60vh, 0); }
-  100% { transform: translate3d(-6px, 120vh, 0); }
+  50% { transform: translate3d(18px, 60vh, 0) rotate3d(1, 0.6, 0.4, 540deg); }
+  100% { transform: translate3d(-6px, 120vh, 0) rotate3d(1, 0.6, 0.4, 1080deg); }
 }
-/* Snow sits in front of the photo but behind the footer text. */
+/* Confetti sits in front of the photo but behind the footer text. */
 .festive .footer-band__inner { position: relative; z-index: 2; }
+
+/* ---- Fireworks over the top of the hero ---- */
+.festive-fireworks {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 1;
+  width: 100%;
+  height: 60%;
+  pointer-events: none;
+  /* Night-sky tint so the sparks read against pale rooms. */
+  background: linear-gradient(rgba(11, 23, 48, 0.72), rgba(11, 23, 48, 0.5) 55%, transparent);
+  transition: opacity 0.5s ease;
+}
+.festive-fireworks.is-off { opacity: 0; }
 
 /* ---- Greeting ---- */
 .festive-greeting {
@@ -88,6 +101,7 @@
   text-transform: none;
   line-height: 1.25;
   text-wrap: balance;
+  font-variant-numeric: lining-nums;
 }
 .walkthrough__hint .festive-greeting {
   width: max-content;
@@ -96,22 +110,22 @@
   font-size: clamp(26px, 7.4vw, 40px);
   text-shadow: 0 1px 14px rgba(6, 14, 26, 0.75);
 }
+.walkthrough__hint .festive-greeting small { display: block; margin-top: 6px; font-size: 0.6em; }
 .footer-band .festive-greeting { margin: 0 0 14px; font-size: 22px; }
 .nav-menu__foot .festive-greeting { font-size: 20px; text-align: center; }
 
-/* ---- Berry-red main buttons (white on #B3202E is 6.6:1) ---- */
+/* ---- Gold main buttons (midnight on gold is over 10:1) ---- */
 .festive .btn-primary,
 .festive .contact-teaser .btn-primary,
 .festive .team3__btn--dark,
 .festive .c3__btn--dark,
 .festive .nav__cta,
 .festive .nav-menu__cta {
-  background: var(--festive-red);
-  color: #fff;
+  background: var(--festive-gold);
+  color: var(--festive-midnight);
 }
 
 @media (prefers-reduced-motion: reduce) {
   .festive-lights::before,
   .festive-lights::after { animation: none; }
-  .festive .festive-snow[hidden] { display: none; }
 }

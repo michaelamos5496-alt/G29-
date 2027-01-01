@@ -35,7 +35,7 @@
   <meta name="description" content="Apartments and villas for rent, sale and short-stay (Airbnb-style) in Accra, Ghana: Airport Residential, East Legon, Cantonments, Osu and more. G29 Property Consults.">
       <link rel="preconnect" href="https://images.unsplash.com">
 <link rel="stylesheet" href="assets/css/style.css?v=4">
-  <link rel="stylesheet" href="assets/css/festive.css?v=4">
+  <link rel="stylesheet" href="assets/css/festive.css?v=5">
   <!-- Hero poster is the page's LCP image (see .walkthrough__poster) —
        starts this fetch immediately rather than waiting for the parser
        to reach the <img> in <body>. -->
@@ -44,112 +44,6 @@
 </head>
 
 <body>
-
-  <!-- Christmas splash video (all screen sizes, homepage only). Plays on every
-       visit and refresh, but not when arriving from another page of this site.
-       Stops by itself on 27 December 2026. ?splash=1 forces it for testing.
-       Inline so it covers the page before first paint. Plays the full
-       16.6s video. If it can't start within 8s the splash gets out of the way;
-       if autoplay is refused, a still of the greeting shows briefly. The hero video waits for this one to
-       buffer (g29:splashready) so they don't compete for bandwidth.
-       To remove: delete this <style> + <script> and assets/videos/splash-christmas-* -->
-  <style>
-    .splash { position: fixed; inset: 0; z-index: 10000; background: #04100f center / cover no-repeat; transition: opacity .6s ease; touch-action: none; }
-    .splash video { width: 100%; height: 100%; object-fit: cover; display: block; }
-    /* Landscape: always show the whole frame, never zoomed or cropped. */
-    @media (orientation: landscape) { .splash video { object-fit: contain; } }
-    .splash.is-done { opacity: 0; pointer-events: none; }
-    .splash button { position: absolute; right: calc(16px + env(safe-area-inset-right)); bottom: calc(20px + env(safe-area-inset-bottom)); min-height: 44px; padding: 0 20px; border: 1px solid rgba(255,255,255,.4); border-radius: 999px; background: rgba(4,16,15,.55); color: #fff; font: inherit; font-size: 14px; cursor: pointer; }
-    html.has-splash { overflow: hidden; }
-  </style>
-  <script>
-    (function () {
-      var forced = /[?&]splash=1\b/.test(location.search);
-      if (!forced) {
-        var nav = (performance.getEntriesByType && performance.getEntriesByType('navigation')[0]) || {};
-        var internal = nav.type !== 'reload' && document.referrer.indexOf(location.origin + '/') === 0;
-        if (internal || location.hash || window.G29_LITE || new Date() >= new Date(2026, 11, 27) ||
-            (navigator.connection || {}).saveData || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-      }
-
-      var root = document.documentElement, box = document.createElement('div');
-      box.className = 'splash';
-      box.innerHTML = '<video muted playsinline preload="auto" aria-label="Merry Christmas from G29 Property Consults"></video><button type="button">Skip</button>';
-      var v = box.firstChild, over = false;
-      v.muted = true;
-      var file = 'assets/videos/splash-christmas-' + (innerHeight >= innerWidth ? 'portrait' : 'landscape') + '-v3';
-      // Sharper 1080p cut for desktop screens.
-      var desktop = innerWidth > 1024 && innerWidth > innerHeight && matchMedia('(hover: hover) and (pointer: fine)').matches;
-      v.src = desktop ? file.replace('-v3', '-hd-v3.mp4') : file + '.mp4';
-
-      window.G29_SPLASH = true; // finder-popup.js waits for g29:splashdone
-      function ready() {
-        if (window.G29_SPLASH_READY) return;
-        window.G29_SPLASH_READY = true;
-        document.dispatchEvent(new Event('g29:splashready'));
-      }
-      function done() {
-        if (over) return;
-        over = true;
-        clearTimeout(noStart); clearTimeout(cap);
-        root.classList.remove('has-splash');
-        box.classList.add('is-done');
-        window.G29_SPLASH = false;
-        ready();
-        document.dispatchEvent(new Event('g29:splashdone'));
-        setTimeout(function () { box.remove(); }, 700);
-      }
-      var noStart = setTimeout(done, 8000), cap = setTimeout(done, 40000);
-      v.addEventListener('playing', function () {
-        clearTimeout(noStart);
-        box.classList.add('is-playing');
-      });
-      // Frozen midway (no progress for 6s): move on.
-      var stall;
-      v.addEventListener('timeupdate', function () { clearTimeout(stall); stall = setTimeout(done, 6000); });
-      // Let the hero video start downloading only once this one is loaded, or 10s ahead.
-      function checkLead() {
-        var b = v.buffered;
-        if (b.length && b.end(b.length - 1) >= Math.min(v.duration - 0.3, v.currentTime + 10)) ready();
-      }
-      v.addEventListener('progress', checkLead);
-      v.addEventListener('timeupdate', checkLead);
-      v.addEventListener('ended', done);
-      // Loading failed: try once more, then move on.
-      var retried = false;
-      v.addEventListener('error', function () {
-        if (over) return;
-        if (retried) return done();
-        retried = true;
-        setTimeout(function () { if (!over) { v.load(); play(); } }, 400);
-      });
-      box.lastChild.addEventListener('click', done);
-      document.addEventListener('keydown', function (e) { if (e.key === 'Escape') done(); });
-
-      root.classList.add('has-splash');
-      document.body.appendChild(box);
-      play();
-
-      function play() {
-        var p = v.play();
-        if (p && p.catch) p.catch(function (e) { if (e && e.name === 'NotAllowedError') still(); });
-      }
-      // Autoplay refused (e.g. iPhone Low Power Mode): show a still of the greeting instead.
-      function still() {
-        var img = new Image();
-        img.onload = function () {
-          if (over) return;
-          clearTimeout(noStart);
-          v.style.display = 'none';
-          box.style.backgroundImage = 'url(' + img.src + ')';
-          if (innerWidth > innerHeight) box.style.backgroundSize = 'contain';
-          setTimeout(done, 3500);
-        };
-        img.onerror = done;
-        img.src = file + '.jpg';
-      }
-    })();
-  </script>
 
   <!-- Scroll progress rail -->
   <div class="progress-line" aria-hidden="true"><span class="progress-line__fill" id="progressFill"></span></div>
@@ -645,7 +539,7 @@
 
       <div class="container">
         <div class="footer-bottom__row">
-          <p class="footer-copyright">&copy; 2026 G29 Property Consults Limited. All rights reserved.</p>
+          <p class="footer-copyright">&copy; 2027 G29 Property Consults Limited. All rights reserved.</p>
           <div class="footer-legal">
             <a href="privacy-policy.html">Privacy Policy</a>
             <a href="terms-of-use.html">Terms of Use</a>
@@ -703,7 +597,7 @@
   <script src="assets/js/g29-mailer.js" defer></script>
   <script src="assets/js/motion/contact-modal.js?v=3" defer></script>
   <script src="assets/js/dynamic-island.js" defer></script>
-  <script src="assets/js/festive.js?v=4" defer></script>
+  <script src="assets/js/festive.js?v=5" defer></script>
   <script src="assets/js/floating-contact.js" defer></script>
 <script src="assets/js/finder-popup.js?v=2" defer></script>
 </body>
