@@ -35,7 +35,6 @@
   <meta name="description" content="Apartments and villas for rent, sale and short-stay (Airbnb-style) in Accra, Ghana: Airport Residential, East Legon, Cantonments, Osu and more. G29 Property Consults.">
       <link rel="preconnect" href="https://images.unsplash.com">
 <link rel="stylesheet" href="assets/css/style.css?v=4">
-  <link rel="stylesheet" href="assets/css/festive.css?v=5">
   <!-- Hero poster is the page's LCP image (see .walkthrough__poster) —
        starts this fetch immediately rather than waiting for the parser
        to reach the <img> in <body>. -->
@@ -134,8 +133,7 @@
             }
             /* Safety net: if this device claims HEVC but can't actually decode it, fall back to H.264 once. */
             v.addEventListener('error', function () { if (useH) { useH = false; start(); } });
-            if (window.G29_SPLASH && !window.G29_SPLASH_READY) document.addEventListener('g29:splashready', start, { once: true });
-            else start();
+            start();
           })();
         </script>
         <div class="walkthrough__gradient"></div>
@@ -597,9 +595,8 @@
   <script src="assets/js/g29-mailer.js" defer></script>
   <script src="assets/js/motion/contact-modal.js?v=3" defer></script>
   <script src="assets/js/dynamic-island.js" defer></script>
-  <script src="assets/js/festive.js?v=5" defer></script>
   <script src="assets/js/floating-contact.js" defer></script>
-<script src="assets/js/finder-popup.js?v=2" defer></script>
+<script src="assets/js/finder-popup.js?v=3" defer></script>
 </body>
 
 </html>

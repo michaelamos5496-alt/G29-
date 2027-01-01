@@ -292,10 +292,7 @@
     const isHome = /(^|\/)(index\.html)?$/.test(window.location.pathname);
     const forced = /[?&]finder=1\b/.test(window.location.search);
     if (forced || isHome || !store.get()) {
-      const arm = () => { autoTimer = setTimeout(open, DELAY); };
-      // Homepage splash video still playing: start counting once it's gone.
-      if (window.G29_SPLASH) document.addEventListener('g29:splashdone', arm, { once: true });
-      else arm();
+      autoTimer = setTimeout(open, DELAY);
       if (store.get()) { launcher.hidden = false; document.body.classList.add('has-finder-launcher'); }
     } else {
       launcher.hidden = false;
